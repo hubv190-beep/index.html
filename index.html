@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LoaderHub PK</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: sticky glass top bar, hash-routed views (home, loaders, plans, admin), animated gold-and-blue ambient background. */
+:root{
+  --bg:#07050f; --bg2:#110a2a; --panel:#170f38; --line:#33236b;
+  --fg:#eef3ff; --muted:#a9a3cf; --gold:#2ee6a6; --gold2:#a8ffdc; --blue:#8a63ff; --cyan:#ff5fa8;
+  --good:#3ecf8e; --bad:#ff6b6b; --field:#07102a; --o1:#5a2fd6; --o2:#0f9d76; --o3:#d63fa0;
+  --display:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+  color-scheme:dark;
+}
+
+:root[data-skin="emerald"]{--bg:#04130f;--bg2:#08201a;--panel:#0b2a22;--line:#1c4a3d;--field:#06180f;--blue:#2fbf8f;--o1:#0f7a5a;--o3:#18d0a0;--muted:#8fb8a8}
+:root[data-skin="royal"]{--bg:#0c0720;--bg2:#150d33;--panel:#1b1145;--line:#3a2a7a;--field:#0f0a2a;--blue:#8b6bff;--o1:#5a2fd6;--o3:#b04fff;--muted:#a79bd0}
+:root[data-skin="carbon"]{--bg:#09090b;--bg2:#111114;--panel:#17171c;--line:#2d2d38;--field:#0d0d11;--blue:#8aa0c8;--o1:#2a2f45;--o3:#3a4a6a;--muted:#9a9aa8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:40}
+.orbs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.orbs i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:float 18s ease-in-out infinite}
+.orbs i:nth-child(1){width:520px;height:520px;background:var(--o1);top:-160px;right:-120px}
+.orbs i:nth-child(2){width:420px;height:420px;background:var(--o2);bottom:-120px;left:-120px;opacity:.28;animation-delay:-6s}
+.orbs i:nth-child(3){width:300px;height:300px;background:var(--o3);top:45%;left:40%;opacity:.16;animation-delay:-11s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.12)}}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 0,#000 20%,transparent 75%)}
+header,main,footer{position:relative;z-index:1}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5.8vw,3.8rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.55rem,3.6vw,2.2rem);font-weight:700}
+h3{font-size:1.1rem;font-weight:600}
+p{margin:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--bg) 74%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:12px}
+.logo{font-family:var(--display);font-weight:800;font-size:1.2rem;text-decoration:none;display:flex;align-items:center;gap:10px;margin-right:auto;color:var(--fg)}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:grid;place-items:center;color:#04241b;font-style:normal;font-size:.8rem;box-shadow:0 0 20px #2ee6a666;animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 34px #2ee6a6bb}}
+.logo b{color:var(--gold)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:500;transition:.25s}
+nav a:hover{color:var(--fg);background:var(--panel)}
+nav a.on{color:#04241b;background:var(--gold)}
+.acc{font-size:.78rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.acc.live{color:var(--good);border-color:#3ecf8e55;background:#3ecf8e14}
+
+.view{display:none;padding-block:46px 80px}
+.view.on{display:block;animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.eyebrow{color:var(--gold);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.74rem;margin-bottom:12px}
+
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}
+.lead{color:var(--muted);font-size:1.1rem;margin:20px 0 28px;max-width:52ch}
+.shine{background:linear-gradient(100deg,var(--gold) 20%,#e9fff6 45%,var(--gold) 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{font:600 .95rem var(--body);border:0;border-radius:12px;padding:13px 22px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .2s,box-shadow .2s,border-color .2s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-2px)}
+.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#04241b;box-shadow:0 8px 26px #2ee6a63a}
+.gold::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffff66 50%,transparent 65%);transform:translateX(-120%);animation:sweep 3.6s ease-in-out infinite}
+@keyframes sweep{60%,100%{transform:translateX(120%)}}
+.ghost{background:#ffffff08;color:var(--fg);border:1px solid var(--line)}
+.ghost:hover{border-color:var(--gold)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:34px;max-width:480px}
+.stats div{border-left:2px solid var(--gold);padding-left:12px}
+.stats b{font-family:var(--display);font-size:1.6rem;display:block;font-variant-numeric:tabular-nums}
+.stats span{color:var(--muted);font-size:.8rem}
+
+.panel{background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 82%,transparent),color-mix(in srgb,var(--bg2) 82%,transparent));border:1px solid var(--line);border-radius:18px;padding:22px;backdrop-filter:blur(6px)}
+.rates{display:grid;gap:10px;margin-top:14px}
+.rate{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border-radius:12px;background:#ffffff08;font-variant-numeric:tabular-nums}
+.rate span:first-child{color:var(--muted)}
+.rate b{font-family:var(--display)}
+.up{animation:flash 1s}
+@keyframes flash{0%{background:#3ecf8e33}100%{background:#ffffff08}}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #3ecf8e88}100%{box-shadow:0 0 0 10px #3ecf8e00}}
+.calc{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}
+.note{color:var(--muted);font-size:.82rem}
+
+.marquee{margin-top:54px;border-block:1px solid var(--line);overflow:hidden;padding-block:12px;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.marquee div{display:flex;gap:44px;width:max-content;animation:scroll 26s linear infinite;color:var(--muted);font-family:var(--display);font-weight:600}
+.marquee b{color:var(--gold)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:26px}
+.steps p{color:var(--muted);margin-top:8px}
+.ico{width:40px;height:40px;border-radius:11px;background:#3d7bff22;color:var(--cyan);display:grid;place-items:center;margin-bottom:14px;font-weight:700;font-family:var(--display)}
+section.block{margin-top:64px}
+
+input,select{font:500 .95rem var(--body);background:var(--field);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-width:0;transition:border-color .2s,box-shadow .2s}
+select,input.small{width:auto}
+input:focus,select:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px #2ee6a622}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 10px}
+.tab{font:600 .88rem var(--body);padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#ffffff06;color:var(--muted);cursor:pointer;transition:.2s}
+.tab:hover{color:var(--fg)}
+.tab.on{background:var(--gold);color:#04241b;border-color:var(--gold)}
+.tab span{opacity:.7;margin-left:4px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 22px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{position:relative;transition:transform .3s,border-color .3s;animation:rise .5s both}
+.card::before{content:"";position:absolute;inset:0;border-radius:18px;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),#2ee6a61f,transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover{transform:translateY(-5px);border-color:#2ee6a699}
+.card:hover::before{opacity:1}
+.top{display:flex;gap:12px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#14276b);display:grid;place-items:center;font-family:var(--display);font-weight:700;flex:none;box-shadow:0 0 0 2px #ffffff14}
+.av.tt{background:linear-gradient(135deg,#19e0d0,#ff2d6a)}
+.av.sc{background:linear-gradient(135deg,#fffc00,#e0c500);color:#222}
+.av.ig{background:linear-gradient(135deg,#f9a03f,#d6249f,#5851db)}
+.name{font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge{font-size:.68rem;font-weight:600;padding:2px 8px;border-radius:999px;background:#3ecf8e22;color:var(--good)}
+.badge.pend{background:#2ee6a622;color:var(--gold)}
+.badge.ex{background:#ffffff12;color:var(--muted)}
+.plat{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.82rem;padding:3px 10px;border-radius:8px}
+.plat.tt{background:#19e0d01a;color:#5ff0e4}.plat.sc{background:#fffc001a;color:#fff36b}.plat.ig{background:#d6249f22;color:#ff8fd8}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 10px;color:var(--muted);font-size:.85rem;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:.74rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--gold2)}
+.copy{display:flex;gap:8px;align-items:center;background:var(--field);border:1px dashed var(--line);border-radius:10px;padding:6px 6px 6px 12px;margin-top:14px}
+.copy code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--body);font-weight:500}
+.copy .btn{padding:8px 13px;font-size:.82rem;border-radius:9px}
+.locked .copy code{filter:blur(6px);user-select:none}
+.locked .av,.locked .name b{filter:blur(0)}
+.lockbar{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin:20px 0 6px;padding:18px 20px;border-radius:16px;border:1px solid #2ee6a655;background:linear-gradient(90deg,#2ee6a61a,#3d7bff12)}
+.lockbar.ok{border-color:#3ecf8e55;background:#3ecf8e12}
+.disclaimer{margin-top:28px;padding:14px 16px;border-radius:12px;border:1px solid #2ee6a644;background:#2ee6a60f;color:var(--gold2);font-size:.88rem}
+
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:28px}
+.plan{display:flex;flex-direction:column;gap:12px;transition:transform .3s,border-color .3s}
+.plan:hover{transform:translateY(-5px)}
+.plan.best{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 24px 60px #2ee6a61f}
+.plan.sel{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 24px 60px #ff5fa81f}
+.price{font-family:var(--display);font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums}
+.price small{font-size:.9rem;color:var(--muted);font-weight:500}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;color:var(--muted);flex:1}
+.plan li::before{content:"✓";color:var(--good);margin-right:8px}
+
+.checkout{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.checkout h3{margin-bottom:12px}
+.pay{display:grid;gap:12px;align-content:start}
+.payrow{display:grid;gap:6px}
+.payrow .l{font-size:.75rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.addr{font-family:ui-monospace,Menlo,monospace;font-size:.88rem;color:var(--gold2);word-break:break-all}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:500;font-size:.88rem;color:var(--muted)}
+.msg{padding:12px 14px;border-radius:10px;font-size:.9rem}
+.msg.ok{background:#3ecf8e1f;color:var(--good)}
+.msg.err{background:#ff6b6b1f;color:var(--bad)}
+.msg.wait{background:#2ee6a61f;color:var(--gold2)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg2) 70%,transparent)}
+table{border-collapse:collapse;width:100%;min-width:680px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+tr:last-child td{border-bottom:0}
+.mask{color:var(--muted)}
+.sm{padding:6px 12px;font-size:.8rem;border-radius:8px}
+.ok-b{background:#3ecf8e22;color:var(--good)}
+.no-b{background:#ff6b6b22;color:var(--bad);margin-left:6px}
+.adm{display:grid;gap:20px}
+
+footer{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);font-size:.85rem}
+
+@media(max-width:860px){.hero,.checkout,.two{grid-template-columns:1fr}.lockbar{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.coins{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.coins span{position:absolute;bottom:-60px;font-family:var(--display);font-weight:700;color:var(--gold);opacity:0;animation:coin linear infinite}
+@keyframes coin{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.24}90%{opacity:.16}100%{transform:translateY(-115vh) rotate(360deg);opacity:0}}
+.spot{position:fixed;width:560px;height:560px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,#2ee6a61a,transparent 60%);transform:translate(-50%,-50%);left:50%;top:30%;transition:left .3s ease-out,top .3s ease-out}
+.skins{display:flex;gap:6px;align-items:center}
+.skins button{width:20px;height:20px;border-radius:50%;border:2px solid #ffffff40;cursor:pointer;padding:0;transition:transform .2s}
+.skins button:hover{transform:scale(1.25)}
+.offer{display:inline-flex;align-items:center;gap:10px;padding:7px 16px 7px 8px;border-radius:999px;border:1px solid #2ee6a666;background:linear-gradient(90deg,#2ee6a622,#ff6b6b14);color:var(--gold2);font-weight:500;font-size:.86rem;margin-bottom:16px;animation:offerpulse 2.6s ease-in-out infinite}
+.offer b{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#04241b;padding:3px 10px;border-radius:999px;font-family:var(--display);font-weight:800;letter-spacing:.02em}
+@keyframes offerpulse{50%{box-shadow:0 0 0 8px #2ee6a600,0 0 28px #2ee6a644}0%,100%{box-shadow:0 0 0 0 #2ee6a600,0 0 0 #2ee6a600}}
+.plan{position:relative}
+.oldp{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--bad);font-size:1.05rem;font-variant-numeric:tabular-nums;margin-bottom:-6px}
+.off{position:absolute;top:14px;right:14px;background:linear-gradient(135deg,#ff8a5c,#ff4d6d);color:#fff;font-family:var(--display);font-weight:800;font-size:.72rem;padding:4px 10px;border-radius:999px;animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.1)}}
+.plan.best{animation:bestglow 3.2s ease-in-out infinite}
+@keyframes bestglow{50%{box-shadow:0 0 0 1px var(--gold),0 24px 80px #2ee6a644}}
+.view.on .steps .panel,.view.on .plan{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.view.on .steps .panel:nth-child(2),.view.on .plan:nth-child(2){animation-delay:.1s}
+.view.on .steps .panel:nth-child(3),.view.on .plan:nth-child(3){animation-delay:.2s}
+.view.on .steps .panel:nth-child(4){animation-delay:.3s}
+.view.on .plan.best{animation:rise .6s .1s cubic-bezier(.2,.8,.2,1) both,bestglow 3.2s 1s ease-in-out infinite}
+.ico{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.panel{transition:border-color .3s,box-shadow .3s}
+.panel:hover{border-color:#2ee6a666}
+.chip{transition:.2s}.chip:hover{background:var(--gold);color:#04241b}
+.calc3{grid-template-columns:1.2fr 1fr 1fr}
+h2::after{content:"";display:block;width:56px;height:3px;border-radius:3px;margin-top:12px;background:linear-gradient(90deg,var(--gold),transparent);animation:grow 1s ease both}
+@keyframes grow{from{width:0}}
+nav a{position:relative}
+@media(max-width:560px){.calc3{grid-template-columns:1fr 1fr}.calc3 input{grid-column:1/-1}}
+
+/* ---- v6 additions ---- */
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes spin{to{--ang:360deg}}
+#prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;background:linear-gradient(90deg,var(--gold),var(--cyan));transform-origin:0 50%;transform:scaleX(0)}
+.hero h1 .w{display:inline-block;animation:wordin .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*90ms + 150ms)}
+@keyframes wordin{from{opacity:0;transform:translateY(34px) rotateX(-50deg);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.hero h1{perspective:700px}
+.shine.w{background:linear-gradient(100deg,var(--gold) 20%,#e9fff6 45%,var(--gold) 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wordin .8s cubic-bezier(.2,.8,.2,1) both,shine 5s linear infinite;animation-delay:calc(var(--i)*90ms + 150ms),0s}
+.tilt{transition:transform .2s ease-out,border-color .3s;will-change:transform}
+.panel.tilt{background:linear-gradient(color-mix(in srgb,var(--panel) 90%,transparent),color-mix(in srgb,var(--bg2) 90%,transparent)) padding-box,conic-gradient(from var(--ang),var(--line),var(--gold),var(--line),var(--cyan),var(--line)) border-box;border:1px solid transparent;animation:spin 7s linear infinite}
+.rv{transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.rv.pre{opacity:0;transform:translateY(34px)}
+.offer{text-decoration:none}
+.offer .mini{font-variant-numeric:tabular-nums;font-weight:600;color:#fff}
+.cdbox{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px;border-color:#2ee6a655}
+.cdbox.ended{border-color:var(--line)}
+.cd{display:flex;gap:10px}
+.cd div{min-width:66px;text-align:center;padding:10px 6px;border-radius:12px;background:var(--field);border:1px solid var(--line)}
+.cd b{display:block;font-family:var(--display);font-size:1.7rem;font-variant-numeric:tabular-nums;color:var(--gold2)}
+.cd b.t{animation:flip .45s ease}
+@keyframes flip{0%{transform:rotateX(90deg);opacity:0}100%{transform:none;opacity:1}}
+.cd span{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:26px}
+.feat p{color:var(--muted);margin-top:8px}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(120deg,#2ee6a61c,#8a63ff18)}
+.resp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+.resp ul,.rules ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:14px}
+.resp li,.rules li{color:var(--muted);padding-left:26px;position:relative}
+.resp li b{color:var(--fg)}
+.resp li::before,.rules li::before{content:"";position:absolute;left:0;top:.5em;width:10px;height:10px;border-radius:50%}
+.resp .good li::before{background:var(--good);box-shadow:0 0 12px var(--good)}
+.resp .bad li::before,.rules li::before{background:var(--bad);box-shadow:0 0 12px var(--bad)}
+.resp .good{border-color:#3ecf8e44}.resp .bad{border-color:#ff6b6b44}
+code{font-family:ui-monospace,Menlo,monospace;color:var(--gold2)}
+.faq{display:grid;gap:10px;margin-top:22px}
+.faq details{border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel) 70%,transparent);padding:0 18px;transition:border-color .25s,background .25s}
+.faq details[open]{border-color:var(--gold)}
+.faq summary{cursor:pointer;padding:16px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--gold);font-size:1.3rem;line-height:1;transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--muted);padding-bottom:16px;animation:rise .4s both}
+.outv{margin-top:12px;font-size:1.5rem;font-family:var(--display);font-weight:700}
+.rip{position:absolute;border-radius:50%;background:#ffffff55;transform:scale(0);animation:rip .65s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(2.6);opacity:0}}
+.plan.best{background:linear-gradient(color-mix(in srgb,var(--panel) 92%,transparent),color-mix(in srgb,var(--bg2) 92%,transparent)) padding-box,conic-gradient(from var(--ang),var(--gold),#e9fff6,var(--cyan),var(--gold)) border-box;border:1px solid transparent}
+.view.on .plan.best{animation:rise .6s .1s cubic-bezier(.2,.8,.2,1) both,bestglow 3.2s 1s ease-in-out infinite,spin 4s linear infinite}
+.plan.sel{border-color:var(--cyan)}
+.offer[hidden]{display:none!important}
+.offer-off .ofr{display:none!important}
+@media(max-width:860px){.resp{grid-template-columns:1fr}}
+@media(max-width:560px){.cd div{min-width:58px}.cd b{font-size:1.4rem}}
+@media(prefers-reduced-motion:reduce){.rv.pre{opacity:1;transform:none}}
+/* ---- v7: bigger motion, richer colour ---- */
+:root{--bg:#040916;--o1:#2b4bff;--cyan:#3fe0ff}
+:root[data-skin="sunset"]{--bg:#16070f;--bg2:#220b17;--panel:#2c1022;--line:#5c2a45;--field:#1a0812;--blue:#ff6b8a;--o1:#b3265a;--o2:#e08a1f;--o3:#ff8a3d;--muted:#d1a3b4}
+.orbs{animation:hue 26s ease-in-out infinite}
+@keyframes hue{50%{filter:hue-rotate(28deg)}}
+.orbs i{opacity:.6}
+.ring{position:fixed;border-radius:50%;border:1px dashed #2ee6a633;pointer-events:none;z-index:0;animation:spin2 70s linear infinite}
+.ring.r1{width:760px;height:760px;right:-260px;top:-200px}
+.ring.r2{width:520px;height:520px;left:-200px;bottom:-160px;border-color:#ff5fa82e;animation-duration:50s;animation-direction:reverse}
+@keyframes spin2{to{transform:rotate(360deg)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:80}
+#fx i{position:absolute;width:9px;height:14px;border-radius:2px;animation:conf 1.3s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes conf{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),calc(var(--dy) + 260px)) rotate(var(--rot));opacity:0}}
+.marquee.rev{margin-top:10px;border-top:0}
+.marquee.rev div{animation-direction:reverse;animation-duration:34s}
+.marquee.rev b{color:var(--cyan)}
+nav a::after{content:"";position:absolute;left:50%;bottom:3px;width:0;height:2px;border-radius:2px;background:var(--gold);transition:width .3s,left .3s}
+nav a:hover::after{width:40%;left:30%}
+nav a.on::after{display:none}
+.card{animation:cardin .75s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cardin{from{opacity:0;transform:perspective(700px) rotateX(-20deg) translateY(36px) scale(.96)}to{opacity:1;transform:none}}
+.stats b{background:linear-gradient(180deg,#fff,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px #2ee6a644}
+.logo i{animation:glow 3s ease-in-out infinite,logo 8s ease-in-out infinite}
+@keyframes logo{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg) scale(1.08)}}
+h2{background:linear-gradient(90deg,var(--fg) 40%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.panel{box-shadow:0 20px 50px -30px #000}
+.btn.gold{transition:transform .15s ease-out,box-shadow .2s}
+.btn.gold:hover{box-shadow:0 12px 36px #2ee6a666}
+.feat .panel,.steps .panel,.terms .panel{transition:transform .3s,border-color .3s,box-shadow .3s}
+.feat .panel:hover,.steps .panel:hover,.terms .panel:hover{transform:translateY(-6px);box-shadow:0 24px 50px -24px #2ee6a644}
+.steps .panel{position:relative;overflow:hidden}
+.steps .panel::after{content:"";position:absolute;inset:auto -20% -60% -20%;height:70%;background:radial-gradient(closest-side,#ff5fa822,transparent);transition:transform .5s;transform:translateY(40%)}
+.steps .panel:hover::after{transform:translateY(0)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:26px}
+.terms p{color:var(--muted);margin-top:8px}
+.tn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;margin-bottom:12px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#04241b;font-family:var(--display);font-weight:800;font-size:.85rem}
+.methods{display:grid;gap:8px}
+.methods .l{font-size:.75rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.resp li{transition:transform .25s}.resp li:hover{transform:translateX(4px)}
+.pulse-dot{animation:pulse 1.8s infinite}
+/* ---- v8 ---- */
+.datebadge{display:grid;place-items:center;min-width:88px;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,#ff8a5c,#ff4d6d);color:#fff;font-family:var(--display);animation:wob 2.6s ease-in-out infinite}
+.datebadge b{font-size:1.9rem;line-height:1;font-weight:800}
+.datebadge span{font-size:.72rem;letter-spacing:.16em;font-weight:700}
+.cdbox.ended .datebadge{display:none}
+.coin3d{position:absolute;right:-14px;top:-30px;width:68px;height:68px;perspective:600px;pointer-events:none;z-index:2}
+.coin3d span{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font:800 1.8rem var(--display);color:#04241b;background:radial-gradient(circle at 30% 28%,#fff6cf,var(--gold) 58%,#a37a1a);box-shadow:inset 0 0 0 5px #ffffff3a,0 10px 28px #2ee6a677;animation:coinspin 4.5s linear infinite}
+@keyframes coinspin{to{transform:rotateY(360deg)}}
+#fx i.sp{width:6px;height:6px;border-radius:50%;background:var(--gold2);box-shadow:0 0 12px var(--gold);animation:spark .85s ease-out forwards}
+@keyframes spark{from{transform:translate(-50%,-50%) scale(1);opacity:.95}to{transform:translate(-50%,calc(-50% + 26px)) scale(0);opacity:0}}
+.orbs{transition:transform .6s ease-out}
+#mq2{animation-duration:260s!important}
+#aq tr{animation:rise .55s both;animation-delay:calc(var(--i)*45ms)}
+#aq tr:hover td{background:#ffffff08}
+.badge.pend{animation:pendp 1.6s ease-in-out infinite}
+@keyframes pendp{50%{box-shadow:0 0 0 5px #2ee6a600,0 0 14px #2ee6a666}0%,100%{box-shadow:0 0 0 0 #2ee6a600}}
+.badge.conf.flipin{animation:flip .6s ease,confok 1.4s ease}
+@keyframes confok{0%{box-shadow:0 0 0 0 #3ecf8eaa}100%{box-shadow:0 0 0 14px #3ecf8e00}}
+.note.demo{margin-top:12px;padding:10px 14px;border-radius:10px;border:1px dashed var(--line);max-width:80ch}
+.panel.tilt{overflow:visible}
+.flowline{height:2px}
+.view.on .feat .panel,.view.on .terms .panel{animation:cardin .7s cubic-bezier(.2,.8,.2,1) both}
+.view.on .feat .panel:nth-child(2),.view.on .terms .panel:nth-child(2){animation-delay:.08s}
+.view.on .feat .panel:nth-child(3),.view.on .terms .panel:nth-child(3){animation-delay:.16s}
+.view.on .feat .panel:nth-child(4),.view.on .terms .panel:nth-child(4){animation-delay:.24s}
+.view.on .feat .panel:nth-child(5),.view.on .terms .panel:nth-child(5){animation-delay:.32s}
+.view.on .feat .panel:nth-child(6),.view.on .terms .panel:nth-child(6){animation-delay:.4s}
+.tn{animation:bob 3.6s ease-in-out infinite}
+.eyebrow{position:relative;display:inline-block}
+.eyebrow::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);transform-origin:0 50%;animation:grow2 1.2s ease both}
+@keyframes grow2{from{transform:scaleX(0)}}
+.chip{animation:chipin .5s both}
+@keyframes chipin{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.lockbar{position:relative;overflow:hidden}
+.lockbar::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#ffffff12 50%,transparent 60%);transform:translateX(-120%);animation:sweep 6s ease-in-out infinite;pointer-events:none}
+/* ---- v9 ---- */
+.view.on{animation:viewin .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes viewin{from{opacity:0;transform:translateY(22px) scale(.985);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+.ribbon{position:fixed;left:-20%;width:140%;height:170px;pointer-events:none;z-index:0;filter:blur(64px);opacity:.28;transform:rotate(-8deg)}
+.ribbon.a{top:22%;background:linear-gradient(90deg,transparent,var(--o1),var(--gold),transparent);animation:ribbon 18s ease-in-out infinite}
+.ribbon.b{top:64%;background:linear-gradient(90deg,transparent,var(--o3),var(--o2),transparent);animation:ribbon 22s ease-in-out -8s infinite reverse}
+@keyframes ribbon{0%,100%{transform:translateX(-12%) rotate(-8deg)}50%{transform:translateX(12%) rotate(-5deg)}}
+.rotline{display:flex;gap:8px;align-items:baseline;margin:2px 0 -6px;font-family:var(--display);font-size:1.15rem;color:var(--muted)}
+.rotbox{display:inline-block;min-width:11ch;color:var(--cyan);font-weight:700;overflow:hidden;height:1.5em;vertical-align:bottom}
+.rot{display:inline-block}
+.rot.in{animation:rotin .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes rotin{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+.cur{position:fixed;width:30px;height:30px;border:1.5px solid var(--gold);border-radius:50%;pointer-events:none;z-index:90;transform:translate(-50%,-50%);transition:left .14s ease-out,top .14s ease-out,width .25s,height .25s,background .25s,opacity .3s;opacity:.55;mix-blend-mode:screen}
+.cur.big{width:54px;height:54px;background:#2ee6a622;opacity:.9}
+.card{overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:18px;background:linear-gradient(115deg,transparent 40%,#ffffff1f 50%,transparent 60%);transform:translateX(-110%);transition:transform .9s;pointer-events:none}
+.card:hover::after{transform:translateX(110%)}
+.offer.over{animation:none;border-color:var(--line);background:#ffffff08;color:var(--muted)}
+.offer.over b{background:var(--line);color:var(--fg)}
+.msgbox{padding:14px;border-radius:12px;border:1px dashed var(--line);background:var(--field);color:var(--gold2);font-size:.92rem;min-height:84px;word-break:break-word}
+.pn{font-variant-numeric:tabular-nums}
+.price{display:flex;align-items:baseline;gap:2px;flex-wrap:wrap}
+.price small{margin-left:6px}
+.checkout .proof,.checkout #proof{align-content:start}
+.logo i::after{content:"";position:absolute;inset:-6px;border-radius:12px;border:1px solid #2ee6a666;animation:ping 2.8s ease-out infinite}
+.logo i{position:relative}
+@keyframes ping{from{transform:scale(.9);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.hero h1 .w:hover{transform:translateY(-4px) rotate(-1.5deg);transition:transform .25s}
+.stats div{transition:transform .3s,border-color .3s}.stats div:hover{transform:translateX(6px);border-color:var(--cyan)}
+
+/* ===== smooth animations (light: transform + opacity only) ===== */
+/* stop the heavy effects that made the page flicker */
+.orbs{animation:none}
+.panel{backdrop-filter:none;border-radius:22px;transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease}
+.orbs i,.ribbon,.ring,.coin3d{will-change:transform}
+.orbs i{filter:blur(70px)}
+.ribbon{filter:blur(50px)}
+/* page change: simple fade + small slide, no blur */
+@keyframes viewin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.view.on{animation:viewin .45s ease-out both}
+/* new Safety term: gradient border + slow soft glow */
+.panel.hl{position:relative;border:1px solid transparent;background:linear-gradient(var(--panel),var(--bg2)) padding-box,linear-gradient(120deg,var(--gold),var(--blue),var(--cyan)) border-box}
+.panel.hl::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:0 0 32px #2ee6a655;opacity:0;pointer-events:none;animation:hlglow 4s ease-in-out infinite}
+@keyframes hlglow{50%{opacity:1}}
+/* small touches */
+.btn{transition:transform .2s ease,box-shadow .25s ease,border-color .25s ease}
+.btn:active{transform:scale(.97)}
+.plan{transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+.plan:hover{transform:translateY(-6px);box-shadow:0 22px 50px -24px #2ee6a655}
+.faq details{transition:border-color .3s ease}
+.faq details[open]{border-color:var(--gold)}
+/* phones: no cursor spotlight / trail */
+@media(pointer:coarse){#spot,#fx i.sp,.cur{display:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<style>html{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<div class="orbs"><i></i><i></i><i></i></div><div class="grid-bg"></div><div class="coins" id="coins"></div><div class="spot" id="spot"></div><div class="ribbon a"></div><div class="ribbon b"></div><div class="ring r1"></div><div class="ring r2"></div><div id="fx"></div>
+<div id="prog"></div>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#home"><i>LH</i>LoaderHub <b>PK</b></a>
+    <nav id="nav"><a href="#home">Home</a><a href="#loaders">Loaders</a><a href="#plans">Plans</a><a href="#info">Terms &amp; FAQ</a></nav>
+    <div class="skins" id="skins" title="Change theme"><button data-s="midnight" style="background:linear-gradient(135deg,#1d46c7,#2ee6a6)" aria-label="Midnight theme"></button><button data-s="emerald" style="background:linear-gradient(135deg,#0f7a5a,#2ee6a6)" aria-label="Emerald theme"></button><button data-s="royal" style="background:linear-gradient(135deg,#5a2fd6,#2ee6a6)" aria-label="Royal theme"></button><button data-s="carbon" style="background:linear-gradient(135deg,#2a2f45,#2ee6a6)" aria-label="Carbon theme"></button><button data-s="sunset" style="background:linear-gradient(135deg,#b3265a,#ff8a3d)" aria-label="Sunset theme"></button></div>
+    <span class="acc" id="acc">Access: locked</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- HOME -->
+<div class="view" id="v-home">
+  <div class="hero">
+    <div>
+      <a class="offer ofr" href="#plans" id="offer-pill"><b>50% OFF</b> Offer: 10 – 30 November 2026</a>
+      <div class="eyebrow">Verified currency loaders</div>
+      <h1><span class="w" style="--i:0">150+</span> <span class="w" style="--i:1">currencies.</span><br><span class="w shine" style="--i:2">Verified</span> <span class="w shine" style="--i:3">loaders.</span><br><span class="w" style="--i:4">One</span> <span class="w" style="--i:5">place.</span></h1>
+      <div class="rotline">Exchange <span class="rotbox"><span class="rot" id="rot">US Dollar</span></span></div>
+      <p class="lead">Choose a plan, pay, and unlock the usernames of verified loaders. Copy a username, message them on TikTok or Snapchat, and deal with them directly.</p>
+      <div class="btns"><a class="btn gold" href="#plans">Get access</a><a class="btn ghost" href="#loaders">Browse loaders</a></div>
+      <div class="stats">
+        <div><b data-n="112">0</b><span>Loaders listed</span></div>
+        <div><b data-n="160">0</b><span>Currencies</span></div>
+        <div><b data-n="2">0</b><span>Platforms</span></div>
+      </div>
+    </div>
+    <div class="panel tilt" id="tilt">
+      <div class="coin3d" aria-hidden="true"><span>$</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3>Rate estimator</h3><span class="note"><span class="pulse"></span>Sample rates</span></div>
+      <div class="rates">
+        <div class="rate" id="b1"><span>USD → PKR</span><b id="r1">280.00</b></div>
+        <div class="rate" id="b2"><span>EUR → PKR</span><b id="r2">303.00</b></div>
+        <div class="rate" id="b3"><span>GBP → PKR</span><b id="r3">354.00</b></div>
+        <div class="rate" id="b4"><span>AED → PKR</span><b id="r4">76.30</b></div>
+      </div>
+      <div class="calc calc3">
+        <input id="amt" type="number" min="0" value="100" aria-label="Amount">
+        <select id="cfrom" aria-label="From currency"></select>
+        <select id="cto" aria-label="To currency"></select>
+      </div>
+      <p class="outv" id="out">28,000.00 PKR</p>
+      <p class="note" style="margin-top:6px">Estimate only. The real rate is agreed with the loader.</p>
+    </div>
+  </div>
+
+  <div class="marquee"><div id="mq"></div></div>
+  <div class="marquee rev"><div id="mq2"></div></div>
+
+  <section class="block rv">
+    <div class="eyebrow">How it works</div>
+    <h2>Four simple steps</h2>
+    <div class="steps">
+      <div class="panel"><div class="ico">1</div><h3>Choose a plan</h3><p>Pick 1 Month, 5 Months or Lifetime access.</p></div>
+      <div class="panel"><div class="ico">2</div><h3>Pay on our official ID</h3><p>Message our TikTok ID and send your plan payment.</p></div>
+      <div class="panel"><div class="ico">3</div><h3>Get your password</h3><p>Once your payment is confirmed you receive your access password.</p></div>
+      <div class="panel"><div class="ico">4</div><h3>Contact a loader</h3><p>Copy a username, message them and say you came from LoaderHub PK.</p></div>
+    </div>
+  </section>
+
+  <section class="block rv">
+    <div class="eyebrow">What you get</div>
+    <h2>Everything in one directory</h2>
+    <div class="feat">
+      <div class="panel"><h3>Verified profiles</h3><p>Every loader shows a Verified badge, a country and city, and the date they joined.</p></div>
+      <div class="panel"><h3>150+ currencies</h3><p>Every major world currency, from AED to ZAR, plus USDT, USDC, BTC and ETH.</p></div>
+      <div class="panel"><h3>Direct chat</h3><p>Copy a username in one tap and talk to the loader on TikTok or Snapchat.</p></div>
+      <div class="panel"><h3>Filters and search</h3><p>Filter by platform and currency, or search by name and country.</p></div>
+      <div class="panel"><h3>Private details stay private</h3><p>ID photos, phone numbers and emails are never shown to customers.</p></div>
+      <div class="panel"><h3>New loaders added often</h3><p>Your plan covers every loader we list, including new ones.</p></div>
+    </div>
+  </section>
+
+  <section class="block rv ofr">
+    <div class="panel cta">
+      <div><h2>50% off until 30 November</h2><p class="note" style="margin-top:8px">The offer is valid 10 – 30 November 2026. After that, plans return to full price.</p></div>
+      <a class="btn gold" href="#plans">See plans</a>
+    </div>
+  </section>
+  <div class="disclaimer">LoaderHub PK is a directory only. We do not hold or transfer your exchange money. Deals are between you and the loader, at your own responsibility. Read the <a href="#info" style="text-decoration:underline">Terms &amp; FAQ</a>.</div>
+</div>
+
+<!-- LOADERS -->
+<div class="view" id="v-loaders">
+  <div class="eyebrow">Directory</div>
+  <h2>Verified loaders</h2>
+  <div class="lockbar" id="lockbar"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="tools">
+    <select id="fc" aria-label="Currency"><option value="">All currencies</option></select>
+    <input id="fs" class="small" placeholder="Search by name or country" style="flex:1;min-width:200px" aria-label="Search">
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="note" id="empty" hidden style="margin-top:16px">No loaders match this filter.</p>
+  <button class="btn ghost" id="more" hidden style="margin-top:18px">Show more</button>
+  <div class="disclaimer">These profiles are examples to show the design. Always do your own checks before any deal.</div>
+</div>
+
+<!-- PLANS -->
+<div class="view" id="v-plans">
+  <div class="offer ofr" id="offer-pill2"><b>50% OFF</b> Offer: 10 – 30 November 2026</div>
+  <div class="eyebrow">Access plans</div>
+  <h2>Choose a plan, unlock the loaders</h2>
+  <div class="cdbox panel ofr" id="cdbox">
+    <div><h3 id="cdtitle">Offer: 10 – 30 November 2026</h3><p class="note" id="cdtext">All plans are half price from 10 November until the end of 30 November (Pakistan time). After that, this offer is removed and plans return to full price.</p></div>
+    <div class="datebadge"><b>50%</b><span>OFF</span></div>
+  </div>
+  <div class="plans" id="plans"></div>
+  <div class="checkout" id="checkout">
+    <div class="panel pay">
+      <h3>1. Make your payment</h3>
+      <p class="note">Selected plan: <b id="chosen" style="color:var(--gold2)">No plan selected yet</b></p>
+      <div id="payrows"></div>
+      <div class="methods" id="methods"></div>
+      <p class="note">Message this TikTok ID, tell us your plan and agree how to pay. Only pay to this official ID. Then send your proof using the box next to this one.</p>
+    </div>
+    <div class="panel pay" id="proof">
+      <h3>2. Send us your proof</h3>
+      <p class="note">After you pay, copy this message and send it to our official TikTok ID. We will confirm your payment and send you your access password.</p>
+      <div class="two"><label>Your name<input id="p-name" placeholder="Your name"></label><label>Transaction ID<input id="p-tx" placeholder="Transaction or order ID"></label></div>
+      <div class="msgbox" id="msgbox">Choose a plan above to create your message.</div>
+      <div class="btns"><button class="btn gold" id="copymsg" type="button">Copy message</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- INFO -->
+<div class="view" id="v-info">
+  <div class="eyebrow">Terms &amp; FAQ</div>
+  <h2>Who is responsible for what</h2>
+  <p class="lead" style="margin:14px 0 0;max-width:62ch">Please read this before you pay. It explains what LoaderHub PK is responsible for, and what stays between you and the loader.</p>
+  <div class="feat rv" style="margin-top:26px">
+    <div class="panel"><h3>You pay us for access</h3><p>Your plan payment goes to our official payment details only. It pays for access to the directory.</p></div>
+    <div class="panel"><h3>You deal with the loader</h3><p>Your exchange is agreed directly with the loader. We are not part of that deal and never touch that money.</p></div>
+    <div class="panel"><h3>You protect your password</h3><p>Your password is yours alone. Keep it private so your access stays safe.</p></div>
+  </div>
+  <div class="resp">
+    <div class="panel rv good">
+      <h3>We are responsible for</h3>
+      <ul>
+        <li><b>Your plan payment.</b> We confirm the payment you send for your access plan and give you your access password once it is confirmed.</li>
+        <li><b>Your safety.</b> If a loader does not pay you, send us their UID and the screenshots of your payment. After we check, we give you 70% of the amount you lost.</li>
+        <li><b>Your access.</b> If your payment is confirmed and you do not receive access, we fix it or return that plan payment.</li>
+        <li><b>Verifying loaders.</b> We check each loader's identity before their profile gets a Verified badge.</li>
+        <li><b>Keeping the directory current.</b> We correct wrong details and remove loaders that are reported for problems.</li>
+        <li><b>Honest pricing.</b> The prices on this site are accurate. <span class="ofr">The offer dates shown here are accurate too. The 50% offer is valid 10 – 30 November 2026 and plans return to full price afterwards.</span></li>
+        <li><b>Your private details.</b> Your name, phone and email are used only to confirm your payment and to support you. They are never shown to other customers or sold.</li>
+        <li><b>Support.</b> We answer your questions on our official TikTok ID.</li>
+        <li><b>Safe password handling.</b> We will never ask you to share your password with anyone.</li>
+      </ul>
+    </div>
+    <div class="panel rv bad">
+      <h3>We are not responsible for</h3>
+      <ul>
+        <li><b>Deals with a loader.</b> Rates, amounts, delivery, delays and disputes are between you and the loader. We never hold or move your exchange money.</li>
+        <li><b>What a loader does after a deal.</b> Refunds, reversals and disputes between you and a loader are theirs to settle.</li>
+        <li><b>Payments to other accounts.</b> We only accept payment on our official TikTok ID <code>user425040839</code> and the payment details shown on the Plans page. Anyone else claiming to be us is not us.</li>
+        <li><b>Wrong details you enter.</b> A wrong amount, wrong network or wrong address cannot be recovered by us.</li>
+        <li><b>Shared or lost passwords.</b> If you give your access password to someone else, or lose it through an unsafe device, that is your responsibility.</li>
+        <li><b>Delays outside our control.</b> Network congestion, app downtime and delays at a bank or exchange.</li>
+        <li><b>Platform changes.</b> TikTok or Snapchat may suspend, rename or change accounts outside our control.</li>
+        <li><b>Market moves.</b> Exchange rates change. Rates on this site are samples only.</li>
+        <li><b>Laws and taxes.</b> You must follow the laws and tax rules of your own country.</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="block rv">
+    <div class="eyebrow">Stay safe</div>
+    <h2>Before you deal with a loader</h2>
+    <div class="feat">
+      <div class="panel"><h3>Start small</h3><p>Do your first deal with a small amount to build trust before sending more.</p></div>
+      <div class="panel"><h3>Check the profile</h3><p>Look for the Verified badge, join date, country and the currencies they offer.</p></div>
+      <div class="panel"><h3>Keep records</h3><p>Save chat screenshots and receipts for every deal in case of a dispute.</p></div>
+      <div class="panel"><h3>Never share your password</h3><p>Your access password is for you only. Do not post it or send it to anyone.</p></div>
+      <div class="panel"><h3>Pay only on official IDs</h3><p>Plan payments go to our official TikTok ID only. Ignore any other ID using our name.</p></div>
+      <div class="panel"><h3>Report problems</h3><p>If a loader does not deliver, message our official TikTok ID with proof so we can review the listing.</p></div>
+    </div>
+  </section>
+
+  <section class="block rv">
+    <div class="eyebrow">Rules</div>
+    <h2>What is not allowed</h2>
+    <div class="panel rules">
+      <ul>
+        <li>Using the directory for stolen, fraudulent or illegal money. Such accounts are removed and reported.</li>
+        <li>Pretending to be LoaderHub PK or another loader.</li>
+        <li>Sharing or reselling your access password.</li>
+        <li>Harassing loaders or other customers.</li>
+        <li>You are responsible for following the laws of your own country when you exchange currency.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block rv">
+    <div class="eyebrow">Verification</div>
+    <h2>How we verify a loader</h2>
+    <div class="terms">
+      <div class="panel"><span class="tn">1</span><h3>Application</h3><p>The loader sends their name, country, platform and the currencies they handle.</p></div>
+      <div class="panel"><span class="tn">2</span><h3>ID check</h3><p>We check a government ID photo and confirm it belongs to the person applying.</p></div>
+      <div class="panel"><span class="tn">3</span><h3>Account check</h3><p>We confirm they control the TikTok or Snapchat account they list.</p></div>
+      <div class="panel"><span class="tn">4</span><h3>Verified badge</h3><p>Only after these checks does the profile appear with a Verified badge.</p></div>
+      <div class="panel"><span class="tn">5</span><h3>Ongoing review</h3><p>Reported loaders are reviewed and removed when the report is confirmed.</p></div>
+    </div>
+  </section>
+
+  <section class="block rv">
+    <div class="eyebrow">Payments</div>
+    <h2>How your payment is confirmed</h2>
+    <div class="terms">
+      <div class="panel"><span class="tn">1</span><h3>Choose a plan</h3><p>Pick 1 Month, 5 Months or Lifetime on the Plans page.</p></div>
+      <div class="panel"><span class="tn">2</span><h3>Pay on the official ID</h3><p>Send your payment to the official TikTok ID and payment details shown on the Plans page.</p></div>
+      <div class="panel"><span class="tn">3</span><h3>Send your transaction ID</h3><p>Copy the proof message from the Plans page and send it to our official TikTok ID with your transaction ID.</p></div>
+      <div class="panel"><span class="tn">4</span><h3>We check the payment</h3><p>We match your transaction ID with the payment we received.</p></div>
+      <div class="panel"><span class="tn">5</span><h3>You get your password</h3><p>After confirmation we send you your access password. Enter it on the Loaders page.</p></div>
+    </div>
+  </section>
+
+  <section class="block rv">
+    <div class="eyebrow">Terms of use</div>
+    <h2>The full terms</h2>
+    <div class="terms">
+      <div class="panel"><span class="tn">1</span><h3>Plans and payment</h3><p>A plan gives one customer access to the directory for the period shown: 1 Month, 5 Months or Lifetime. Pay only to the official payment details on the Plans page. Your plan starts once we confirm your payment.</p></div>
+      <div class="panel"><span class="tn">2</span><h3>Refunds</h3><p>Plan payments are not refundable once your access has been delivered. If your payment is confirmed and we cannot give you access, we will fix the problem or refund that plan payment.</p></div>
+      <div class="panel hl"><span class="tn">3</span><h3>Safety support &amp; 70% back</h3><p>We are responsible only for receiving your plan payment. After that, your safety matters to us too. If a loader does not pay you or does not deliver your money, send us that person's UID and the screenshots of the payment you sent. After we check the proof, we will give you 70% of the amount you lost.</p></div>
+      <div class="panel"><span class="tn">4</span><h3>Offers and pricing</h3><p>Prices are in US dollars. <span class="ofr">The 50% offer is valid from 10 November to the end of 30 November 2026 (Pakistan time), and plans then return to full price. A payment made while the offer is running keeps the offer price.</span></p></div>
+      <div class="panel"><span class="tn">5</span><h3>Access and password</h3><p>Your access password is personal. We may disable a password that is shared or resold, without refund. Keep it private.</p></div>
+      <div class="panel"><span class="tn">6</span><h3>Loaders and deals</h3><p>Loaders are independent people. We check identity before a Verified badge, but we do not guarantee any deal. Rates, amounts and delivery are agreed only between you and the loader. We only receive plan payments, never money for a deal. If a loader takes your money, see the Safety support term above.</p></div>
+      <div class="panel"><span class="tn">7</span><h3>Your conduct</h3><p>Use the directory only for legal currency exchange. Do not use it for stolen, fraudulent or illegal money. Accounts that break this rule are removed and may be reported.</p></div>
+      <div class="panel"><span class="tn">8</span><h3>Privacy</h3><p>We collect your name, phone and email only to confirm your payment and to support you. We do not show them to other customers and we do not sell them.</p></div>
+      <div class="panel"><span class="tn">9</span><h3>Disputes</h3><p>If a deal goes wrong, message our official TikTok ID with screenshots. We can review and remove a listing, but we cannot force a loader to deliver or repay.</p></div>
+      <div class="panel"><span class="tn">10</span><h3>Changes</h3><p>We may update these terms, prices or the directory. Changes apply from the time they are posted on this page.</p></div>
+    </div>
+  </section>
+
+  <section class="block rv">
+    <div class="eyebrow">FAQ</div>
+    <h2>Common questions</h2>
+    <div class="faq">
+      <details><summary>How do I get access?</summary><p>Choose a plan on the Plans page, pay through our official TikTok ID, and send your transaction ID. After we confirm the payment you get your access password, which unlocks every username.</p></details>
+      <details><summary>What does the plan include?</summary><p>Access to all listed loaders, the Copy Username button, filters and search, and new loaders as they are added.</p></details>
+      <details><summary>Which currencies can I exchange?</summary><p>More than 150 world currencies, including USD, EUR, GBP, PKR, AED, SAR, CAD, AUD, INR, TRY, CNY and JPY, plus USDT, USDC, BTC and ETH. Each loader lists the currencies they handle.</p></details>
+      <details class="ofr"><summary>When does the 50% offer end?</summary><p>The offer is valid from 10 November to the end of 30 November 2026 (Pakistan time). After that, plans go back to full price: $5,000, $6,000 and $7,000.</p></details>
+      <details><summary>What if a loader does not pay me?</summary><p>Message our official TikTok ID with that loader's UID and the screenshots of the payment you sent. We check the proof and give you 70% of the amount you lost.</p></details>
+      <details><summary>Do you hold my exchange money?</summary><p>No. We only receive your plan payment. Your exchange money goes directly between you and the loader.</p></details>
+      <details><summary>Can I share my password with a friend?</summary><p>No. The password is for one customer. Shared passwords can be disabled without refund.</p></details>
+      <details><summary>A loader is not replying. What can I do?</summary><p>Try another loader from the directory. If you were treated badly, message our official TikTok ID with screenshots and we will review the listing.</p></details>
+      <details><summary>What do I say to the loader?</summary><p>Tell them you came from LoaderHub PK, then say which currency you want and how much.</p></details>
+      <details><summary>How long does payment confirmation take?</summary><p>We confirm payments as soon as we can after you send your transaction ID. If you are waiting, message our official TikTok ID with your transaction ID.</p></details>
+      <details><summary>What if I sent the wrong amount?</summary><p>Message our official TikTok ID with your transaction ID. We will tell you how to fix it. Amounts sent to a wrong address or network cannot be recovered by us.</p></details>
+      <details><summary>Do you take a commission on my deals?</summary><p>No. We only receive your plan payment. We never take a share of a deal between you and a loader.</p></details>
+      <details><summary>Can I upgrade my plan later?</summary><p>Yes. Message our official TikTok ID and we will arrange the upgrade.</p></details>
+      <details><summary>What happens when my plan ends?</summary><p>Your access password stops working at the end of your plan. Lifetime plans never end.</p></details>
+      <details><summary>Where are the loaders from?</summary><p>Loaders come from many countries across Europe, the Middle East, Asia, Africa and the Americas, and each profile shows the country and city.</p></details>
+      <details><summary>How do I become a loader?</summary><p>Message our official TikTok ID. We will ask for your details and ID, then verify you before your profile goes live.</p></details>
+      <details><summary>Is currency exchange legal where I live?</summary><p>Rules are different in every country. You are responsible for following the laws and tax rules where you live.</p></details>
+    </div>
+  </section>
+  <div class="panel cta" style="margin-top:40px">
+    <div><h3>Questions? Message our official TikTok ID</h3><div class="copy" style="margin-top:12px;max-width:340px"><code class="addr">user425040839</code><button class="btn gold" data-ct="user425040839">Copy</button></div></div>
+    <a class="btn ghost" href="#plans">See plans</a>
+  </div>
+</div>
+
+</main>
+<footer><div class="wrap">LoaderHub PK · Directory only, we never hold your exchange money · Rates are samples</div></footer>
+
+<script>
+/* ===== OWNER SETTINGS ===== */
+var OFFER_START = new Date("2026-11-10T00:00:00+05:00"); /* offer starts: 10 Nov 2026, 12:00 AM Pakistan time */
+var OFFER_END = new Date("2026-11-30T23:59:59+05:00"); /* 50% offer deadline (30 Nov 2026, 11:59 PM Pakistan time). Change this date to extend or end the offer. */
+/* Payment details. Fill in any line below and it appears on the Plans page. Empty lines stay hidden. */
+var PAY = {tiktok:"user425040839", binance:"", usdt:"", bankName:"", bankTitle:"", bankNumber:"", easypaisa:"", jazzcash:""};
+var PLANS = [
+  {id:"1m",   name:"1 Month",  orig:5000, per:"/ month",    feats:["Access to all loaders","Copy Username button","TikTok and Snapchat"]},
+  {id:"5m",   name:"5 Months", orig:6000, per:"/ 5 months", feats:["Access to all loaders","Copy Username button","New loaders added first"], best:true},
+  {id:"life", name:"Lifetime", orig:7000, per:"/ one time", feats:["Access to all loaders","Copy Username button","Never renew"]}
+];
+/* Usernames are encrypted inside this page. They can only be read with the access password. */
+/* Every currency: CODE|Name|units per 1 US dollar (sample rates only) */
+var WORLD="AED|UAE Dirham|3.673;AFN|Afghan Afghani|70;ALL|Albanian Lek|92;AMD|Armenian Dram|385;ANG|Netherlands Antillean Guilder|1.79;AOA|Angolan Kwanza|915;ARS|Argentine Peso|1050;AUD|Australian Dollar|1.52;AWG|Aruban Florin|1.79;AZN|Azerbaijani Manat|1.7;BAM|Bosnia Convertible Mark|1.8;BBD|Barbadian Dollar|2;BDT|Bangladeshi Taka|120;BGN|Bulgarian Lev|1.8;BHD|Bahraini Dinar|0.376;BIF|Burundian Franc|2900;BMD|Bermudian Dollar|1;BND|Brunei Dollar|1.34;BOB|Bolivian Boliviano|6.91;BRL|Brazilian Real|5.5;BSD|Bahamian Dollar|1;BTC|Bitcoin|0.0000143;BTN|Bhutanese Ngultrum|84;BWP|Botswana Pula|13.6;BYN|Belarusian Ruble|3.3;BZD|Belize Dollar|2;CAD|Canadian Dollar|1.37;CDF|Congolese Franc|2850;CHF|Swiss Franc|0.88;CLP|Chilean Peso|950;CNY|Chinese Yuan|7.2;COP|Colombian Peso|4200;CRC|Costa Rican Colon|510;CUP|Cuban Peso|24;CVE|Cape Verdean Escudo|101;CZK|Czech Koruna|23;DJF|Djiboutian Franc|177.7;DKK|Danish Krone|6.9;DOP|Dominican Peso|60;DZD|Algerian Dinar|134;EGP|Egyptian Pound|49;ERN|Eritrean Nakfa|15;ETB|Ethiopian Birr|120;ETH|Ethereum|0.000286;EUR|Euro|0.92;FJD|Fijian Dollar|2.25;GBP|British Pound|0.79;GEL|Georgian Lari|2.7;GHS|Ghanaian Cedi|15.5;GIP|Gibraltar Pound|0.79;GMD|Gambian Dalasi|70;GNF|Guinean Franc|8600;GTQ|Guatemalan Quetzal|7.7;GYD|Guyanese Dollar|209;HKD|Hong Kong Dollar|7.8;HNL|Honduran Lempira|25;HTG|Haitian Gourde|131;HUF|Hungarian Forint|360;IDR|Indonesian Rupiah|15800;ILS|Israeli Shekel|3.7;INR|Indian Rupee|83.5;IQD|Iraqi Dinar|1310;IRR|Iranian Rial|42000;ISK|Icelandic Krona|138;JMD|Jamaican Dollar|157;JOD|Jordanian Dinar|0.709;JPY|Japanese Yen|150;KES|Kenyan Shilling|129;KGS|Kyrgyzstani Som|86;KHR|Cambodian Riel|4050;KMF|Comorian Franc|450;KRW|South Korean Won|1350;KWD|Kuwaiti Dinar|0.307;KYD|Cayman Islands Dollar|0.83;KZT|Kazakhstani Tenge|480;LAK|Lao Kip|21800;LBP|Lebanese Pound|89500;LKR|Sri Lankan Rupee|295;LRD|Liberian Dollar|192;LSL|Lesotho Loti|18;LYD|Libyan Dinar|4.8;MAD|Moroccan Dirham|9.9;MDL|Moldovan Leu|17.8;MGA|Malagasy Ariary|4500;MKD|Macedonian Denar|56.5;MMK|Myanmar Kyat|2100;MNT|Mongolian Tugrik|3400;MOP|Macanese Pataca|8;MRU|Mauritanian Ouguiya|40;MUR|Mauritian Rupee|46;MVR|Maldivian Rufiyaa|15.4;MWK|Malawian Kwacha|1730;MXN|Mexican Peso|18.5;MYR|Malaysian Ringgit|4.45;MZN|Mozambican Metical|64;NAD|Namibian Dollar|18;NGN|Nigerian Naira|1500;NIO|Nicaraguan Cordoba|36.8;NOK|Norwegian Krone|10.8;NPR|Nepalese Rupee|134;NZD|New Zealand Dollar|1.66;OMR|Omani Rial|0.385;PAB|Panamanian Balboa|1;PEN|Peruvian Sol|3.75;PGK|Papua New Guinean Kina|3.9;PHP|Philippine Peso|57;PKR|Pakistani Rupee|280;PLN|Polish Zloty|4;PYG|Paraguayan Guarani|7800;QAR|Qatari Riyal|3.64;RON|Romanian Leu|4.6;RSD|Serbian Dinar|108;RUB|Russian Ruble|92;RWF|Rwandan Franc|1350;SAR|Saudi Riyal|3.75;SBD|Solomon Islands Dollar|8.4;SCR|Seychellois Rupee|13.5;SDG|Sudanese Pound|600;SEK|Swedish Krona|10.6;SGD|Singapore Dollar|1.34;SLE|Sierra Leonean Leone|22.7;SOS|Somali Shilling|571;SRD|Surinamese Dollar|35;STN|Sao Tome Dobra|22.5;SYP|Syrian Pound|13000;SZL|Swazi Lilangeni|18;THB|Thai Baht|35;TJS|Tajikistani Somoni|10.6;TMT|Turkmenistani Manat|3.5;TND|Tunisian Dinar|3.1;TOP|Tongan Paanga|2.36;TRY|Turkish Lira|34.2;TTD|Trinidad Dollar|6.8;TWD|New Taiwan Dollar|32;TZS|Tanzanian Shilling|2650;UAH|Ukrainian Hryvnia|41;UGX|Ugandan Shilling|3700;USD|US Dollar|1;USDC|USD Coin|1;USDT|Tether|1;UYU|Uruguayan Peso|41;UZS|Uzbekistani Som|12800;VES|Venezuelan Bolivar|40;VND|Vietnamese Dong|25000;VUV|Vanuatu Vatu|119;WST|Samoan Tala|2.8;XAF|Central African CFA Franc|603;XCD|East Caribbean Dollar|2.7;XOF|West African CFA Franc|603;XPF|CFP Franc|110;YER|Yemeni Rial|250;ZAR|South African Rand|18;ZMW|Zambian Kwacha|27".split(";").map(function(r){var p=r.split("|");return[p[0],p[1],0,parseFloat(p[2])]});
+
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return document.querySelectorAll(s)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fm(n){return n.toLocaleString("en-US")}
+
+/* ===== state ===== */
+var LOADERS_PUBLIC=[{"n":"James Carter","c":"United Kingdom, London","p":"TikTok","cur":["GBP","USD","PKR"],"j":"Jan 2026","ex":true},{"n":"Michael Reed","c":"United States, New York","p":"Snapchat","cur":["USD","EUR"],"j":"Apr 2026","ex":true},{"n":"Liam Roy","c":"Canada, Toronto","p":"TikTok","cur":["CAD","USD","USDT"],"j":"Jul 2026","ex":true},{"n":"Lukas Fischer","c":"Germany, Berlin","p":"Snapchat","cur":["EUR","USD","GBP"],"j":"Oct 2026","ex":true},{"n":"Hugo Laurent","c":"France, Paris","p":"TikTok","cur":["EUR","USD","PKR"],"j":"Feb 2026","ex":true},{"n":"Carlos Garcia","c":"Spain, Madrid","p":"Snapchat","cur":["EUR","USD"],"j":"May 2026","ex":true},{"n":"Marco Conti","c":"Italy, Milan","p":"TikTok","cur":["EUR","USD","USDT"],"j":"Aug 2026","ex":true},{"n":"Daan Visser","c":"Netherlands, Amsterdam","p":"Snapchat","cur":["EUR","USD","GBP"],"j":"Nov 2026","ex":true},{"n":"Erik Lindqvist","c":"Sweden, Stockholm","p":"TikTok","cur":["SEK","USD","PKR"],"j":"Mar 2026","ex":true},{"n":"Omar Haddad","c":"UAE, Dubai","p":"Snapchat","cur":["AED","USD","EUR"],"j":"Jun 2026","ex":true},{"n":"Faisal Al Otaibi","c":"Saudi Arabia, Riyadh","p":"TikTok","cur":["SAR","USD","USDT"],"j":"Sep 2026","ex":true},{"n":"Khalid Al Sulaiti","c":"Qatar, Doha","p":"Snapchat","cur":["QAR","USD","GBP"],"j":"Jan 2026","ex":true},{"n":"Mehmet Yilmaz","c":"Turkey, Istanbul","p":"TikTok","cur":["TRY","USD","PKR"],"j":"Apr 2026","ex":true},{"n":"Ahmed Hassan","c":"Egypt, Cairo","p":"Snapchat","cur":["EGP","USD","EUR"],"j":"Jul 2026","ex":true},{"n":"Arjun Iyer","c":"India, Mumbai","p":"TikTok","cur":["INR","USD","USDT"],"j":"Oct 2026","ex":true},{"n":"Aiman Yusof","c":"Malaysia, Kuala Lumpur","p":"Snapchat","cur":["MYR","USD","GBP"],"j":"Feb 2026","ex":true},{"n":"Wei Ling Tan","c":"Singapore, Singapore","p":"TikTok","cur":["SGD","USD","PKR"],"j":"May 2026","ex":true},{"n":"Budi Wijaya","c":"Indonesia, Jakarta","p":"Snapchat","cur":["IDR","USD","EUR"],"j":"Aug 2026","ex":true},{"n":"Mark Cruz","c":"Philippines, Manila","p":"TikTok","cur":["PHP","USD","USDT"],"j":"Nov 2026","ex":true},{"n":"Haruto Watanabe","c":"Japan, Tokyo","p":"Snapchat","cur":["JPY","USD","GBP"],"j":"Mar 2026","ex":true},{"n":"Min-jun Park","c":"South Korea, Seoul","p":"TikTok","cur":["KRW","USD","PKR"],"j":"Jun 2026","ex":true},{"n":"Li Zhang","c":"China, Shanghai","p":"Snapchat","cur":["CNY","USD","EUR"],"j":"Sep 2026","ex":true},{"n":"Jack Wilson","c":"Australia, Sydney","p":"TikTok","cur":["AUD","USD","USDT"],"j":"Jan 2026","ex":true},{"n":"Lucas Costa","c":"Brazil, Sao Paulo","p":"Snapchat","cur":["BRL","USD","GBP"],"j":"Apr 2026","ex":true},{"n":"Diego Hernandez","c":"Mexico, Mexico City","p":"TikTok","cur":["MXN","USD","PKR"],"j":"Jul 2026","ex":true},{"n":"Thabo Dlamini","c":"South Africa, Johannesburg","p":"Snapchat","cur":["ZAR","USD","EUR"],"j":"Oct 2026","ex":true},{"n":"Chinedu Adeyemi","c":"Nigeria, Lagos","p":"TikTok","cur":["NGN","USD","USDT"],"j":"Feb 2026","ex":true},{"n":"Brian Njoroge","c":"Kenya, Nairobi","p":"Snapchat","cur":["KES","USD","GBP"],"j":"May 2026","ex":true},{"n":"Oliver Bennett","c":"United Kingdom, Manchester","p":"TikTok","cur":["GBP","USD","PKR"],"j":"Aug 2026","ex":true},{"n":"Jessica Turner","c":"United States, Los Angeles","p":"Snapchat","cur":["USD","EUR"],"j":"Nov 2026","ex":true},{"n":"Chloe Gagnon","c":"Canada, Vancouver","p":"TikTok","cur":["CAD","USD","USDT"],"j":"Mar 2026","ex":true},{"n":"Anna Weber","c":"Germany, Munich","p":"Snapchat","cur":["EUR","USD","GBP"],"j":"Jun 2026","ex":true},{"n":"Camille Girard","c":"France, Lyon","p":"TikTok","cur":["EUR","USD","PKR"],"j":"Sep 2026","ex":true},{"n":"Lucia Navarro","c":"Spain, Barcelona","p":"Snapchat","cur":["EUR","USD"],"j":"Jan 2026","ex":true},{"n":"Giulia Bianchi","c":"Italy, Rome","p":"TikTok","cur":["EUR","USD","USDT"],"j":"Apr 2026","ex":true},{"n":"Sanne Bakker","c":"Netherlands, Rotterdam","p":"Snapchat","cur":["EUR","USD","GBP"],"j":"Jul 2026","ex":true},{"n":"Astrid Berg","c":"Sweden, Gothenburg","p":"TikTok","cur":["SEK","USD","PKR"],"j":"Oct 2026","ex":true},{"n":"Layla Al Farsi","c":"UAE, Abu Dhabi","p":"Snapchat","cur":["AED","USD","EUR"],"j":"Feb 2026","ex":true},{"n":"Noura Al Qahtani","c":"Saudi Arabia, Jeddah","p":"TikTok","cur":["SAR","USD","USDT"],"j":"May 2026","ex":true},{"n":"Aisha Al Naimi","c":"Qatar, Al Wakrah","p":"Snapchat","cur":["QAR","USD","GBP"],"j":"Aug 2026","ex":true},{"n":"Elif Celik","c":"Turkey, Ankara","p":"TikTok","cur":["TRY","USD","PKR"],"j":"Nov 2026","ex":true},{"n":"Nour Mostafa","c":"Egypt, Alexandria","p":"Snapchat","cur":["EGP","USD","EUR"],"j":"Mar 2026","ex":true},{"n":"Priya Sharma","c":"India, Delhi","p":"TikTok","cur":["INR","USD","USDT"],"j":"Jun 2026","ex":true},{"n":"Nurul Ismail","c":"Malaysia, Penang","p":"Snapchat","cur":["MYR","USD","GBP"],"j":"Sep 2026","ex":true},{"n":"Jun Hao Chua","c":"Singapore, Jurong","p":"TikTok","cur":["SGD","USD","PKR"],"j":"Jan 2026","ex":true},{"n":"Putri Santoso","c":"Indonesia, Surabaya","p":"Snapchat","cur":["IDR","USD","EUR"],"j":"Apr 2026","ex":true},{"n":"Angelica Santos","c":"Philippines, Cebu","p":"TikTok","cur":["PHP","USD","USDT"],"j":"Jul 2026","ex":true},{"n":"Yui Suzuki","c":"Japan, Osaka","p":"Snapchat","cur":["JPY","USD","GBP"],"j":"Oct 2026","ex":true},{"n":"Seo-yeon Choi","c":"South Korea, Busan","p":"TikTok","cur":["KRW","USD","PKR"],"j":"Feb 2026","ex":true},{"n":"Mei Wei","c":"China, Shenzhen","p":"Snapchat","cur":["CNY","USD","EUR"],"j":"May 2026","ex":true},{"n":"Olivia Walker","c":"Australia, Melbourne","p":"TikTok","cur":["AUD","USD","USDT"],"j":"Aug 2026","ex":true},{"n":"Beatriz Souza","c":"Brazil, Rio de Janeiro","p":"Snapchat","cur":["BRL","USD","GBP"],"j":"Nov 2026","ex":true},{"n":"Valeria Flores","c":"Mexico, Guadalajara","p":"TikTok","cur":["MXN","USD","PKR"],"j":"Mar 2026","ex":true},{"n":"Naledi Nkosi","c":"South Africa, Cape Town","p":"Snapchat","cur":["ZAR","USD","EUR"],"j":"Jun 2026","ex":true},{"n":"Amara Balogun","c":"Nigeria, Abuja","p":"TikTok","cur":["NGN","USD","USDT"],"j":"Sep 2026","ex":true},{"n":"Wanjiru Mwangi","c":"Kenya, Mombasa","p":"Snapchat","cur":["KES","USD","GBP"],"j":"Jan 2026","ex":true},{"n":"Emily Clarke","c":"United Kingdom, Leeds","p":"TikTok","cur":["GBP","USD","PKR"],"j":"Apr 2026","ex":true},{"n":"Daniel Sullivan","c":"United States, Houston","p":"Snapchat","cur":["USD","EUR"],"j":"Jul 2026","ex":true},{"n":"Noah Tremblay","c":"Canada, Montreal","p":"TikTok","cur":["CAD","USD","USDT"],"j":"Oct 2026","ex":true},{"n":"Felix Schmidt","c":"Germany, Hamburg","p":"Snapchat","cur":["EUR","USD","GBP"],"j":"Feb 2026","ex":true},{"n":"Louis Moreau","c":"France, Marseille","p":"TikTok","cur":["EUR","USD","PKR"],"j":"May 2026","ex":true},{"n":"Pablo Molina","c":"Spain, Valencia","p":"Snapchat","cur":["EUR","USD"],"j":"Aug 2026","ex":true},{"n":"Luca Rossi","c":"Italy, Turin","p":"TikTok","cur":["EUR","USD","USDT"],"j":"Nov 2026","ex":true},{"n":"Bram Jansen","c":"Netherlands, Utrecht","p":"Snapchat","cur":["EUR","USD","GBP"],"j":"Mar 2026","ex":true},{"n":"Oskar Nilsson","c":"Sweden, Malmo","p":"TikTok","cur":["SEK","USD","PKR"],"j":"Jun 2026","ex":true},{"n":"Zayed Khoury","c":"UAE, Sharjah","p":"Snapchat","cur":["AED","USD","EUR"],"j":"Sep 2026","ex":true},{"n":"Turki Al Harbi","c":"Saudi Arabia, Dammam","p":"TikTok","cur":["SAR","USD","USDT"],"j":"Jan 2026","ex":true},{"n":"Hamad Al Kuwari","c":"Qatar, Lusail","p":"Snapchat","cur":["QAR","USD","GBP"],"j":"Apr 2026","ex":true},{"n":"Emre Kaya","c":"Turkey, Izmir","p":"TikTok","cur":["TRY","USD","PKR"],"j":"Jul 2026","ex":true},{"n":"Karim Nasser","c":"Egypt, Giza","p":"Snapchat","cur":["EGP","USD","EUR"],"j":"Oct 2026","ex":true},{"n":"Rohan Mehta","c":"India, Bengaluru","p":"TikTok","cur":["INR","USD","USDT"],"j":"Feb 2026","ex":true},{"n":"Hafiz Rahman","c":"Malaysia, Johor Bahru","p":"Snapchat","cur":["MYR","USD","GBP"],"j":"May 2026","ex":true},{"n":"Mei Ng","c":"Singapore, Tampines","p":"TikTok","cur":["SGD","USD","PKR"],"j":"Aug 2026","ex":true},{"n":"Rizky Lestari","c":"Indonesia, Bandung","p":"Snapchat","cur":["IDR","USD","EUR"],"j":"Nov 2026","ex":true},{"n":"Joshua Reyes","c":"Philippines, Davao","p":"TikTok","cur":["PHP","USD","USDT"],"j":"Mar 2026","ex":true},{"n":"Ren Sato","c":"Japan, Nagoya","p":"Snapchat","cur":["JPY","USD","GBP"],"j":"Jun 2026","ex":true},{"n":"Ji-ho Lee","c":"South Korea, Incheon","p":"TikTok","cur":["KRW","USD","PKR"],"j":"Sep 2026","ex":true},{"n":"Jun Chen","c":"China, Beijing","p":"Snapchat","cur":["CNY","USD","EUR"],"j":"Jan 2026","ex":true},{"n":"Ethan Thompson","c":"Australia, Perth","p":"TikTok","cur":["AUD","USD","USDT"],"j":"Apr 2026","ex":true},{"n":"Pedro Oliveira","c":"Brazil, Brasilia","p":"Snapchat","cur":["BRL","USD","GBP"],"j":"Jul 2026","ex":true},{"n":"Mateo Ramirez","c":"Mexico, Monterrey","p":"TikTok","cur":["MXN","USD","PKR"],"j":"Oct 2026","ex":true},{"n":"Sipho van der Merwe","c":"South Africa, Durban","p":"Snapchat","cur":["ZAR","USD","EUR"],"j":"Feb 2026","ex":true},{"n":"Tunde Okafor","c":"Nigeria, Port Harcourt","p":"TikTok","cur":["NGN","USD","USDT"],"j":"May 2026","ex":true},{"n":"Kevin Kamau","c":"Kenya, Kisumu","p":"Snapchat","cur":["KES","USD","GBP"],"j":"Aug 2026","ex":true},{"n":"Harry Hughes","c":"United Kingdom, Bristol","p":"TikTok","cur":["GBP","USD","PKR"],"j":"Nov 2026","ex":true},{"n":"Ashley Brooks","c":"United States, Chicago","p":"Snapchat","cur":["USD","EUR"],"j":"Mar 2026","ex":true},{"n":"Emma Campbell","c":"Canada, Calgary","p":"TikTok","cur":["CAD","USD","USDT"],"j":"Jun 2026","ex":true},{"n":"Marie Meyer","c":"Germany, Cologne","p":"Snapchat","cur":["EUR","USD","GBP"],"j":"Sep 2026","ex":true},{"n":"Manon Dubois","c":"France, Nice","p":"TikTok","cur":["EUR","USD","PKR"],"j":"Jan 2026","ex":true},{"n":"Elena Ortega","c":"Spain, Seville","p":"Snapchat","cur":["EUR","USD"],"j":"Apr 2026","ex":true},{"n":"Sofia Ricci","c":"Italy, Naples","p":"TikTok","cur":["EUR","USD","USDT"],"j":"Jul 2026","ex":true},{"n":"Lotte de Vries","c":"Netherlands, Eindhoven","p":"Snapchat","cur":["EUR","USD","GBP"],"j":"Oct 2026","ex":true},{"n":"Freja Andersson","c":"Sweden, Uppsala","p":"TikTok","cur":["SEK","USD","PKR"],"j":"Feb 2026","ex":true},{"n":"Mariam Al Mansoori","c":"UAE, Ajman","p":"Snapchat","cur":["AED","USD","EUR"],"j":"May 2026","ex":true},{"n":"Reem Al Dosari","c":"Saudi Arabia, Mecca","p":"TikTok","cur":["SAR","USD","USDT"],"j":"Aug 2026","ex":true},{"n":"Sara Al Thani","c":"Qatar, Al Khor","p":"Snapchat","cur":["QAR","USD","GBP"],"j":"Nov 2026","ex":true},{"n":"Zeynep Demir","c":"Turkey, Bursa","p":"TikTok","cur":["TRY","USD","PKR"],"j":"Mar 2026","ex":true},{"n":"Salma Fathy","c":"Egypt, Luxor","p":"Snapchat","cur":["EGP","USD","EUR"],"j":"Jun 2026","ex":true},{"n":"Ananya Kapoor","c":"India, Chennai","p":"TikTok","cur":["INR","USD","USDT"],"j":"Sep 2026","ex":true},{"n":"Aisyah Hakim","c":"Malaysia, Ipoh","p":"Snapchat","cur":["MYR","USD","GBP"],"j":"Jan 2026","ex":true},{"n":"Kai Lim","c":"Singapore, Woodlands","p":"TikTok","cur":["SGD","USD","PKR"],"j":"Apr 2026","ex":true},{"n":"Dewi Pratama","c":"Indonesia, Medan","p":"Snapchat","cur":["IDR","USD","EUR"],"j":"Jul 2026","ex":true},{"n":"Bea Garcia","c":"Philippines, Quezon City","p":"TikTok","cur":["PHP","USD","USDT"],"j":"Oct 2026","ex":true},{"n":"Sakura Tanaka","c":"Japan, Fukuoka","p":"Snapchat","cur":["JPY","USD","GBP"],"j":"Feb 2026","ex":true},{"n":"Ha-eun Kim","c":"South Korea, Daegu","p":"TikTok","cur":["KRW","USD","PKR"],"j":"May 2026","ex":true},{"n":"Xiu Wang","c":"China, Guangzhou","p":"Snapchat","cur":["CNY","USD","EUR"],"j":"Aug 2026","ex":true},{"n":"Mia Harris","c":"Australia, Brisbane","p":"TikTok","cur":["AUD","USD","USDT"],"j":"Nov 2026","ex":true},{"n":"Julia Silva","c":"Brazil, Salvador","p":"Snapchat","cur":["BRL","USD","GBP"],"j":"Mar 2026","ex":true},{"n":"Camila Lopez","c":"Mexico, Puebla","p":"TikTok","cur":["MXN","USD","PKR"],"j":"Jun 2026","ex":true},{"n":"Lerato Naidoo","c":"South Africa, Pretoria","p":"Snapchat","cur":["ZAR","USD","EUR"],"j":"Sep 2026","ex":true},{"n":"Ngozi Eze","c":"Nigeria, Kano","p":"TikTok","cur":["NGN","USD","USDT"],"j":"Jan 2026","ex":true},{"n":"Achieng Otieno","c":"Kenya, Nakuru","p":"Snapchat","cur":["KES","USD","GBP"],"j":"Apr 2026","ex":true}];
+var ENC={"salt":"AanVbm8QXpjsntXb9/Fnxg==","iv":"asxkatQCvQ763lIn","data":"MAZbD8puUv7aIRCJ5oNWNiHpMEgOjMkH5HZ7RbDQ2l9+Kyx5h2HiD6zLbtd92q8ryxl//2EHrC72f6OVjZM09LUipeIzoWqJTLoEAPw/f7hgwxLRNs08+dd6aC3R64bi71FKP/glKftNKu6xfBVXUkmFpzv1jlPSdNbqU7czH01sBh2Fo4IUOCe6WhcOpMGZV4KXBFYqFBvM/np4hHjm7wFwZHXKiNnVHVEy48fYCpJJqJsF45REpoyZewhNb1hW2mz3eDg35Jt5+6AOgwKEy3L05Zmdi/46xOTGRBYBI1asfZjWQLT65yKD23JaOmIPxaYQizoxU3dhLWlXzLRGSdfXYxOLIzqR42pf7QSJzXF7PvNBdPydZrhZiIq+udbzIfRM1Mzk1H7t0ZEdmbtsRvtrIojlm1Syjkm972JNpwjxEhNfrgBPYgk0/yZA9kMZ+A4uGUnr7x8laBQefU2bSVrFUtQvwenMhKrM99Vc77MGeIyadrRCftCOazAos5Uml/I7rIqJ0+615iBoupD2SWGpndgwiBq3AQx0Eop6zfijs+OV26ZVp2b4tv3qn5OUaNZiAuNSNuubWpqTZjTM4CLr5/nmLIrW0Kmumi2wuUVxSL7LJWRjh2inqci8711DP38flwOCxz0C2oJ5BiI1ostW20piC12u/rQQWuoVhXQmhvGTeCpkBaCnGqcy1cHDkix1wx0st8kgywmnzUac4TSyjod7ZD/hPKSmTKQBFwGVFGqn45K2kq5ZfgrvUm9mtKo/pynuXMa5UMDTMNZFbTS5MQdHkVeChDdaDKK/NPjzLqNJ3w3FVHh3eDnLiN+ntfaavgLSSCn8TtA7OCvR4EWonCFP5SPIzpRPYInMzBuoBqjnx8eIkXyLJGzV51nxR614x7AGNHKnDIcdVLXHfrRT44yqLbVO22o2sTnT0VUNdRvJN1rfHa4G/WfAOKYDXuHzHtEaHhJrbnrgyZKW6KWQp+M44L6byYCdzVCYyWQmapk3PXhSDxwz8hvJp0S8smSpE0kCzTJayFzpNRf7afoeUbQRibWNtuUksfofawu+PXNN5Af4sPZls7OSiJLrVckK/1sr879y0GpSehGiX+T5VOadbCK4I0oNuo1us2qgzsggd0EhyRmUs5j+2vCyP0WYvML0Jc4KPYRhLpBvvv5i13VIslxh3WclrR+5erbNhOmzPZa+Dz7+B91RNx3r/1U9KcSXvLEx1ZtUzRnrOctYrDMuasFPBb14cVv/WB8Y1FMFGTrQh0/vorb92BQWwL+lzMYLJhdJDbBcy8ndJvgVO3NRff3s3OwKkk7v1I6h+JRzzE/EU1nwjPzEZxQrSTiQ0BKQrdNA2hdTLcORA3uKDd8J4oTdKz2JBpvUKf+VTEemuRP0iOJ3Qp4C8nAQTt+Zhe86mq8mXip1uvEMsDfL6PXM8HMjMMUNOxmWfLG2kOKYGJnflnbk6vjvfo/YwJ2b7niJXYSEULQFiJNg2kODSAXf4D8LTV2Ydjy2MaN5ahULnSt0p0dVGlkm60xtjTOkk7hPfKZddnUDJFQuIO/HSp04IoaMOhTdv+GT/WGQC148eboZo+ZaXJiduNYuZJiJSwZEOh+Jp0AmqzuPGOcnnAnRpTdmJlhMHGb4xV9TaKW7f0k4TvdLcZXEZGjACTrVZOpJdOtrsMCzQqOff4t5UDpN40gICc6rzUDcK57i33Ib92p+AXy+T2qHsfY8HeHpse8vqGqgin7N33Gsg7Cp/rxI1MgrjrxWvuIXo5z/TAtELMvggPBjSIqPefaXWV79Vm/gC0yoTZ5p6L2JAAjj2hWTlteQVCLRYAq0bNt66Iz8qYsNz+yEMiTNoi6lAdm1x1nZgKophmY6t/Qe5YXobogmut8pCBxQ6N9cpZuxY8X0gyOoWNfc+QGJbKOMU+ikFbVV7TXfKpRD/Saf3fCHZGhtCmdUMrkEzyQz6fyE0t3AWkPS4Mbd6DbBQnsfUFldo5pnQ0D4q2vIihgprt9jfsmoZS+kWcZdp9Zz1kqU6tx7siXqHIrSqldl9CeA3zh3J67K0tXa6hlv0+gS6PARrXFNR+D8lpi29zzYwYbgfl25z9WdpDum2O/hL75tDBPcdDEyshlpKl1r1wctUQZGM51+MjuhNekjGwTNrUg2jIX3Vg0BEcgPRt39fMefSaSrmKNvn+AMoLfVS8KXAs2s5Zh393QRo9X5KialXccamWHA8l/S9TLkidpb7kxPA8I3P6kH7g7f1Bd23vGvLP3rW5kjLiTPwR9r/M4N7cE0ivv+QOZPYKkYb2NzkQuDDrjGurIecSOukuqOXg0zhlL1PTT6N53++hWSfAuHKh6xpFa30Os/qEY9lY1Urtky4i/MdsqC95ZE9jfLK5XYCyu/5vzEzYiHy+oQ892NEQSoHrcKB/Wd/4aqhpfASNyMdOy23tN7+qB/O4cZrIoBgGfuvG5KZj3Kq2v+VB11/a9Lw7NDqN5Wt4d/QdoVRN6IOvZREf3qVl2hmB9fLZ9WrqkHXorEwJqKq9mwJPgcIPBDQQjRC4IuRzQhc4ecrPpXpdhbj2QRLb8CX9x7vTDp9M0sqDaq38vaDnny+twMVMXnUsyeiQa/tZQjcfrgoj6bvkytaj4YXyZCi339StecvsibZuCx1ZAFt1FRktCIA1ISzb++5BRylQUSH+OZBDHQcUrxxB5vWrGjhhLzyNGGC4xgU/Kt4xIgPj+4pWsExZpcavruIwWMMQ==","iter":200000};
+var S={loaders:LOADERS_PUBLIC,unlocked:false};
+
+/* ===== routing ===== */
+var VIEWS=["home","loaders","plans","info"];
+function route(){
+  var h=(location.hash||"#home").slice(1);if(VIEWS.indexOf(h)<0)h="home";
+  VIEWS.forEach(function(v){$("#v-"+v).classList.toggle("on",v===h)});
+  $$("#nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+h)});
+  window.scrollTo(0,0);setTimeout(initReveal,60);
+}
+addEventListener("hashchange",route);
+
+/* ===== counters + marquee ===== */
+$$(".stats b").forEach(function(el){var n=+el.dataset.n,t=0;if(el.dataset.n==="112")n=S.loaders.length;if(el.dataset.n==="160")n=WORLD.length;var iv=setInterval(function(){t++;el.textContent=Math.round(n*(1-Math.pow(1-t/30,3)));if(t>=30){el.textContent=n;clearInterval(iv)}},34)});
+var pairs=["USD → PKR","EUR → PKR","GBP → PKR","AED → PKR","SAR → PKR","CAD → PKR","AUD → PKR","INR → PKR","USDT → PKR","USD → EUR","USD → GBP","USD → AED"];
+$("#mq").innerHTML=pairs.concat(pairs).concat(pairs).concat(pairs).map(function(p){return"<span><b>●</b> "+p+"</span>"}).join("");
+var words=["Verified loaders","150+ currencies","TikTok","Snapchat","Copy username","Direct chat","USDT","Secure access","Terms & FAQ"];
+$("#mq2").innerHTML=WORLD.concat(WORLD).map(function(w){return"<span><b>✦</b> "+w[0]+" · "+w[1]+"</span>"}).join("");
+
+/* ===== rate estimator (sample rates) ===== */
+var CURS=WORLD.map(function(w){return w[0]});
+var BASE={};WORLD.forEach(function(w){BASE[w[0]]=w[3]});
+var LIVE={};
+function jitter(){CURS.forEach(function(c){LIVE[c]=(c==="USD"||c==="USDT"||c==="USDC")?BASE[c]:BASE[c]*(1+(Math.random()-.5)*.003)})}
+function rt(a,b){return LIVE[b]/LIVE[a]}
+function fmt(n,d){return n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function dec(r){return r<0.0001?10:r<0.01?6:r<1?4:2}
+WORLD.forEach(function(w){["#cfrom","#cto","#fc"].forEach(function(id){var o=document.createElement("option");o.value=w[0];o.textContent=w[0]+" · "+w[1];$(id).appendChild(o)})});
+$("#cfrom").value="USD";$("#cto").value="PKR";
+function calc(){var a=parseFloat($("#amt").value)||0;var r=rt($("#cfrom").value,$("#cto").value);$("#out").textContent=fmt(a*r,dec(r))+" "+$("#cto").value}
+function showRates(){[["USD","PKR"],["EUR","PKR"],["GBP","PKR"],["AED","PKR"]].forEach(function(p,i){$("#r"+(i+1)).textContent=fmt(rt(p[0],p[1]),2);var row=$("#b"+(i+1));row.classList.remove("up");void row.offsetWidth;row.classList.add("up")})}
+$("#amt").oninput=calc;$("#cfrom").onchange=calc;$("#cto").onchange=calc;
+jitter();showRates();calc();
+setInterval(function(){jitter();showRates();calc()},3500);
+
+/* ===== copy ===== */
+function copyText(t,btn){
+  var done=function(){var o=btn.dataset.o||btn.textContent;btn.dataset.o=o;btn.textContent="Copied";setTimeout(function(){btn.textContent=o},1400)};
+  var fb=function(){var i=document.createElement("input");i.value=t;document.body.appendChild(i);i.select();try{document.execCommand("copy")}catch(e){}i.remove();done()};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb)}else fb();
+}
+
+/* ===== unlock: the password decrypts the usernames ===== */
+function b64(x){var b=atob(x),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function unlockWith(pw){
+  if(!(window.crypto&&crypto.subtle&&window.TextEncoder))return Promise.reject(new Error("nocrypto"));
+  return crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]).then(function(k){
+    return crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(ENC.salt),iterations:ENC.iter,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["decrypt"])})
+  .then(function(key){return crypto.subtle.decrypt({name:"AES-GCM",iv:b64(ENC.iv)},key,b64(ENC.data))})
+  .then(function(buf){var us=JSON.parse(new TextDecoder().decode(buf));S.loaders.forEach(function(l,i){l.u=us[i]});S.unlocked=true;return true});
+}
+
+/* ===== directory ===== */
+var PL={TikTok:["tt","TikTok"],Snapchat:["sc","Snapchat"],Instagram:["ig","Instagram"]};
+var curTab="All",shown=24;
+function hasAccess(){return S.unlocked}
+function renderAcc(){var a=$("#acc");if(hasAccess()){a.textContent="Access: active";a.className="acc live"}else{a.textContent="Access: locked";a.className="acc"}}
+function renderLock(){
+  var b=$("#lockbar");
+  if(hasAccess()){b.className="lockbar ok";b.innerHTML='<div><h3>Access active</h3><p class="note">Copy a username and tell the loader you came from LoaderHub PK.</p></div><button class="btn ghost" id="relock" type="button">Lock</button>'}
+  else{b.className="lockbar";b.innerHTML='<div><h3>Usernames are locked</h3><p class="note">Enter your access password, or get a plan and we will send it after your payment is confirmed.</p><form id="pwf" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><input id="pw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="Password" autocomplete="off" style="flex:1;min-width:140px;max-width:240px" aria-label="Access password"><button class="btn gold" type="submit">Unlock</button></form><p class="note" id="pwm" style="color:var(--bad);margin-top:6px"></p></div><a class="btn ghost" href="#plans">Get access</a>'}
+}
+function renderTabs(){
+  var cnt={All:S.loaders.length,TikTok:0,Snapchat:0,Instagram:0};S.loaders.forEach(function(l){cnt[l.p]=(cnt[l.p]||0)+1});
+  $("#tabs").innerHTML=["All","TikTok","Snapchat","Instagram"].filter(function(t){return t==="All"||cnt[t]}).map(function(t){return'<button class="tab'+(t===curTab?" on":"")+'" data-t="'+t+'">'+t+'<span>'+cnt[t]+'</span></button>'}).join("");
+}
+function render(){
+  renderAcc();renderLock();renderTabs();
+  var c=$("#fc").value,q=$("#fs").value.toLowerCase(),ok=hasAccess();
+  var list=S.loaders.filter(function(l){return(curTab==="All"||l.p===curTab)&&(!c||l.cur.indexOf(c)>-1)&&(!q||(l.n+l.c).toLowerCase().indexOf(q)>-1)});
+  var total=list.length;list=list.slice(0,shown);
+  $("#grid").innerHTML=list.map(function(l,i){
+    var pc=PL[l.p]||["tt",l.p];
+    return'<div class="panel card'+(ok?"":" locked")+'" style="animation-delay:'+((i%24)*45)+'ms"><div class="top"><div class="av '+pc[0]+'">'+esc(l.n[0])+'</div><div><div class="name">'+esc(l.n)+'<span class="badge">Verified</span>'+(l.ex?'<span class="badge ex">Example</span>':'')+'</div><div class="note">'+esc(l.c)+'</div></div></div>'+
+    '<div class="meta"><span class="plat '+pc[0]+'">'+esc(pc[1])+'</span><span>Joined '+esc(l.j)+'</span></div>'+
+    '<div class="chips">'+l.cur.map(function(x){return'<span class="chip">'+esc(x)+'</span>'}).join("")+'</div>'+
+    '<div class="copy"><code>'+(ok?esc(l.u):"@••••••••••")+'</code>'+(ok?'<button class="btn gold" data-u="'+esc(l.u)+'">Copy Username</button>':'<a class="btn ghost" href="#plans">Unlock</a>')+'</div></div>';
+  }).join("");
+  $("#empty").hidden=total>0;$("#more").hidden=total<=list.length;$("#more").textContent="Show more ("+(total-list.length)+" left)";
+}
+$("#tabs").onclick=function(e){var b=e.target.closest("[data-t]");if(b){curTab=b.dataset.t;shown=24;render()}};
+$("#fc").onchange=function(){shown=24;render()};$("#fs").oninput=function(){shown=24;render()};
+$("#more").onclick=function(){shown+=24;render()};
+$("#lockbar").oninput=function(e){if(e.target.id==="pw")e.target.value=e.target.value.replace(/\D/g,"")};
+$("#lockbar").onsubmit=function(e){e.preventDefault();var v=$("#pw").value;
+  unlockWith(v).then(function(){try{localStorage.setItem("lh-pw",v)}catch(x){}render();burst(innerWidth/2,innerHeight/3)},function(err){
+    $("#pwm").textContent=(err&&err.message==="nocrypto")?"This browser cannot unlock the page. Open the site over https.":"Wrong password. Please try again.";var p=$("#pw");if(p)p.select()})};
+$("#lockbar").onclick=function(e){if(e.target.id==="relock"){S.unlocked=false;S.loaders.forEach(function(l){delete l.u});try{localStorage.removeItem("lh-pw")}catch(x){}render()}};
+$("#grid").onclick=function(e){var b=e.target.closest("button[data-u]");if(b)copyText(b.dataset.u,b)};
+$("#grid").onmousemove=function(e){var c=e.target.closest(".card");if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")};
+document.addEventListener("click",function(e){var b=e.target.closest("[data-ct]");if(b)copyText(b.dataset.ct,b)});
+
+/* ===== plans, offer and countdown ===== */
+var chosen=null;
+function offerOn(){var n=Date.now();return n>=OFFER_START.getTime()&&n<OFFER_END.getTime()}
+function planPrice(p){return offerOn()?p.orig/2:p.orig}
+function renderPlans(){
+  var on=offerOn();
+  $("#plans").innerHTML=PLANS.map(function(p){
+    return'<div class="panel plan'+(p.best?" best":"")+(chosen&&chosen.id===p.id?" sel":"")+'">'+(on?'<span class="off">50% OFF</span>':'')+(p.best?'<div><span class="badge pend">Best value</span></div>':'')+'<h3>'+p.name+'</h3>'+(on?'<div class="oldp">$'+fm(p.orig)+'</div>':'')+'<div class="price">$<span class="pn" data-v="'+planPrice(p)+'">'+fm(planPrice(p))+'</span><small> '+p.per+'</small></div><ul>'+p.feats.map(function(f){return'<li>'+f+'</li>'}).join("")+'</ul><button class="btn '+(p.best?"gold":"ghost")+'" data-id="'+p.id+'">Choose</button></div>';
+  }).join("");
+  if(chosen){var p=PLANS.filter(function(x){return x.id===chosen.id})[0];chosen.price=planPrice(p);$("#chosen").textContent=p.name+" · $"+fm(chosen.price);showMsg()}
+}
+$("#plans").onclick=function(e){var b=e.target.closest("button[data-id]");if(!b)return;
+  var p=PLANS.filter(function(x){return x.id===b.dataset.id})[0];chosen={id:p.id,name:p.name,price:planPrice(p)};
+  burst(e.clientX,e.clientY);renderPlans();$("#checkout").scrollIntoView({behavior:"smooth",block:"start"})};
+
+var lastOn=null;
+function tick(){
+  var on=offerOn();
+  if(on!==lastOn){lastOn=on;renderPlans();
+    document.documentElement.classList.toggle("offer-off",!on)}
+}
+tick();setInterval(tick,5000);
+
+function renderPay(){
+  var rows=[["Official payment TikTok ID",PAY.tiktok],["Binance Pay ID",PAY.binance],["USDT (TRC20) address",PAY.usdt],["Bank name",PAY.bankName],["Account title",PAY.bankTitle],["Account number / IBAN",PAY.bankNumber],["Easypaisa number",PAY.easypaisa],["JazzCash number",PAY.jazzcash]].filter(function(r){return r[1]});
+  $("#payrows").innerHTML=rows.map(function(r,i){return'<div class="payrow"><span class="l">'+r[0]+'</span><div class="copy"><code class="addr">'+esc(r[1])+'</code><button class="btn '+(i?"ghost":"gold")+'" data-cv="'+esc(r[1])+'">Copy</button></div></div>'}).join("");
+  var m=["TikTok chat"];if(PAY.binance)m.push("Binance Pay");if(PAY.usdt)m.push("USDT (TRC20)");if(PAY.bankName)m.push(PAY.bankName);if(PAY.easypaisa)m.push("Easypaisa");if(PAY.jazzcash)m.push("JazzCash");
+  $("#methods").innerHTML='<span class="l">Accepted payment methods</span><div class="chips">'+m.map(function(x){return'<span class="chip">'+esc(x)+'</span>'}).join("")+'</div>';
+}
+renderPay();
+document.addEventListener("click",function(e){var b=e.target.closest("[data-cv]");if(b)copyText(b.dataset.cv,b)});
+
+function proofMsg(){
+  var n=$("#p-name").value.trim()||"[your name]",t=$("#p-tx").value.trim()||"[transaction ID]";
+  return"Hi, I want the "+chosen.name+" plan ($"+fm(chosen.price)+"). Name: "+n+". Transaction ID: "+t+". I came from LoaderHub PK."}
+function showMsg(){$("#msgbox").textContent=chosen?proofMsg():"Choose a plan above to create your message."}
+["#p-name","#p-tx"].forEach(function(id){$(id).addEventListener("input",showMsg)});
+$("#copymsg").onclick=function(){if(!chosen){$("#msgbox").textContent="Choose a plan above first.";return}copyText(proofMsg(),$("#copymsg"))};
+
+/* ===== themes, floating symbols, spotlight ===== */
+function setSkin(k){document.documentElement.setAttribute("data-skin",k);try{localStorage.setItem("lh-skin",k)}catch(e){}}
+$("#skins").onclick=function(e){var b=e.target.closest("[data-s]");if(b)setSkin(b.dataset.s)};
+try{var sk=localStorage.getItem("lh-skin");if(sk)setSkin(sk)}catch(e){}
+(function(){var sy=["$","€","£","¥","₹","₨","₺","₩","₽","₪","₫","฿","₦","₱","₴","₸","₼","₾","﷼","د.إ","R$","R","kr","zł","Kč","Ft","CHF","S$","A$","C$","HK$","NZ$","₡","₲","₵","₭","₮","₿","Ξ","RM","Rp","KSh","E£","MX$","лв","lei","QR","KD"],h="";for(var i=0;i<40;i++){h+='<span style="left:'+(i*2.5+Math.random()*2).toFixed(1)+'%;font-size:'+(16+Math.random()*34).toFixed(0)+'px;animation-duration:'+(12+Math.random()*20).toFixed(1)+'s;animation-delay:-'+(Math.random()*24).toFixed(1)+'s">'+sy[i%sy.length]+'</span>'}$("#coins").innerHTML=h})();
+var lastSp=0;
+addEventListener("pointermove",function(e){var s=$("#spot");s.style.left=e.clientX+"px";s.style.top=e.clientY+"px";
+  var o=$(".orbs");o.style.transform="translate("+((e.clientX/innerWidth-.5)*-34).toFixed(1)+"px,"+((e.clientY/innerHeight-.5)*-34).toFixed(1)+"px)";
+  var n=Date.now();if(n-lastSp<45)return;lastSp=n;var p=document.createElement("i");p.className="sp";p.style.left=e.clientX+"px";p.style.top=e.clientY+"px";$("#fx").appendChild(p);setTimeout(function(){p.remove()},850)});
+
+/* ===== scroll progress, reveal on scroll, tilt, button ripple ===== */
+addEventListener("scroll",function(){var h=document.documentElement;var m=h.scrollHeight-innerHeight;$("#prog").style.transform="scaleX("+(m>0?Math.min(1,scrollY/m):0)+")"},{passive:true});
+var io=("IntersectionObserver" in window)?new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.remove("pre");io.unobserve(en.target)}})},{threshold:.1}):null;
+function initReveal(){if(!io)return;$$(".view.on .rv").forEach(function(el){if(el.dataset.rv)return;el.dataset.rv="1";if(el.getBoundingClientRect().top>innerHeight*.92){el.classList.add("pre");io.observe(el)}})}
+var tl=$("#tilt");
+tl.addEventListener("pointermove",function(e){var r=tl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;tl.style.transform="perspective(900px) rotateY("+(x*7).toFixed(2)+"deg) rotateX("+(-y*7).toFixed(2)+"deg)"});
+tl.addEventListener("pointerleave",function(){tl.style.transform=""});
+document.addEventListener("click",function(e){var b=e.target.closest(".btn");if(!b)return;var r=b.getBoundingClientRect(),s=document.createElement("span"),d=Math.max(r.width,r.height);s.className="rip";s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";b.appendChild(s);setTimeout(function(){s.remove()},650)});
+
+/* ===== confetti burst + magnetic buttons ===== */
+function burst(x,y){
+  var box=$("#fx"),cols=["#2ee6a6","#a8ffdc","#ff5fa8","#3d7bff","#3ecf8e","#ff6b9a"];
+  for(var i=0;i<46;i++){var p=document.createElement("i"),a=Math.random()*Math.PI*2,d=70+Math.random()*190;
+    p.style.cssText="left:"+x+"px;top:"+y+"px;background:"+cols[i%cols.length]+";--dx:"+(Math.cos(a)*d).toFixed(0)+"px;--dy:"+(Math.sin(a)*d-60).toFixed(0)+"px;--rot:"+(Math.random()*720-360).toFixed(0)+"deg;animation-delay:"+(Math.random()*60).toFixed(0)+"ms";
+    box.appendChild(p);(function(n){setTimeout(function(){n.remove()},1500)})(p)}
+}
+$$(".btn.gold").forEach(function(b){});
+document.addEventListener("pointermove",function(e){var b=e.target.closest&&e.target.closest(".btn.gold");if(!b)return;var r=b.getBoundingClientRect();b.style.transform="translate("+((e.clientX-r.left-r.width/2)*.12).toFixed(1)+"px,"+((e.clientY-r.top-r.height/2)*.18).toFixed(1)+"px)"});
+document.addEventListener("pointerout",function(e){var b=e.target.closest&&e.target.closest(".btn.gold");if(b)b.style.transform=""});
+
+/* rotating currency names */
+(function(){var nm=["US Dollar","Euro","Pakistani Rupee","UAE Dirham","British Pound","Saudi Riyal","Japanese Yen","Turkish Lira","Canadian Dollar","Indian Rupee","Tether (USDT)","Bitcoin"],i=0,el=$("#rot");
+  setInterval(function(){i=(i+1)%nm.length;el.classList.remove("in");void el.offsetWidth;el.textContent=nm[i];el.classList.add("in")},1900)})();
+/* price count-up when the Plans page opens */
+function countUp(){$$(".pn").forEach(function(el){var v=+el.dataset.v,t0=null;function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/900);el.textContent=fm(Math.round(v*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(f);else el.textContent=fm(v)}requestAnimationFrame(f)})}
+addEventListener("hashchange",function(){if(location.hash==="#plans")setTimeout(countUp,120)});
+/* cursor ring (mouse only) */
+if(window.matchMedia&&matchMedia("(pointer:fine)").matches){var cr=document.createElement("div");cr.className="cur";document.body.appendChild(cr);
+  addEventListener("pointermove",function(e){cr.style.left=e.clientX+"px";cr.style.top=e.clientY+"px";cr.classList.toggle("big",!!(e.target.closest&&e.target.closest("a,button,summary,.tab,select,input")))})}
+/* open again: remembered password */
+try{var sp=localStorage.getItem("lh-pw");if(sp)unlockWith(sp).then(render,function(){})}catch(e){}
+
+route();render();
+</script>
+
+</body>
+</html>
